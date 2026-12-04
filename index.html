@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font-family:sans-serif;max-width:600px;margin:auto;padding:16px}input,select,button{padding:8px;margin:4px}table{width:100%}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}</style>
+<title>Product List</title>
+<h1>Product List</h1>
+<table><thead><tr><th>ID</th><th>Product</th><th>Stock status</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="empty"></p>
+<a href="admin.html">Admin login</a>
+<script>
+const list = JSON.parse(localStorage.getItem("products") || "[]");
+for (const p of list) {
+  const tr = document.getElementById("rows").insertRow();
+  [p.id, p.name, p.status].forEach(v => tr.insertCell().textContent = v);
+}
+if (!list.length) document.getElementById("empty").textContent = "No products yet.";
+</script>

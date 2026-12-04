@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font-family:sans-serif;max-width:600px;margin:auto;padding:16px}input,select,button{padding:8px;margin:4px}table{width:100%}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}</style>
+<title>Inventory Admin</title>
+<h1>Inventory Admin</h1>
+<form id="login"><input id="pw" type="password" placeholder="Password" required><button>Log in</button></form>
+<div id="panel" hidden>
+  <form id="add"><input id="eid" placeholder="Product ID" required><input id="name" placeholder="Product name" required><button>Add</button></form>
+  <table><thead><tr><th>ID</th><th>Product</th><th>Stock status</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+<p><a href="index.html">View product list</a></p>
+<script>
+const $ = id => document.getElementById(id);
+let list = JSON.parse(localStorage.getItem("products") || "[]");
+const save = () => localStorage.setItem("products", JSON.stringify(list));
+function show() {
+  $("rows").replaceChildren(...list.map(p => {
+    const tr = document.createElement("tr");
+    tr.insertCell().textContent = p.id;
+    tr.insertCell().textContent = p.name;
+    const s = document.createElement("select");
+    ["In Stock", "Low Stock", "Out of Stock"].forEach(v => s.add(new Option(v)));
+    s.value = p.status;
+    s.onchange = () => { p.status = s.value; save(); };
+    tr.insertCell().append(s);
+    return tr;
+  }));
+}
+$("login").onsubmit = e => {
+  e.preventDefault();
+  if ($("pw").value !== "admin123") return alert("Wrong password");
+  $("login").hidden = true; $("panel").hidden = false; show();
+};
+$("add").onsubmit = e => {
+  e.preventDefault();
+  const id = $("eid").value.trim();
+  if (list.some(p => p.id === id)) return alert("ID already exists");
+  list.push({ id, name: $("name").value.trim(), status: "In Stock" });
+  save(); e.target.reset(); show();
+};
+</script>
